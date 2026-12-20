@@ -95,17 +95,24 @@
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   let target = 0, dur = 40;
   vid.addEventListener("loadedmetadata", () => { dur = vid.duration || 40; });
-  const seek = () => { if (!vid.seeking && Math.abs(vid.currentTime - target) > .03) { try { vid.currentTime = target; } catch (_) {} } requestAnimationFrame(seek); };
-  requestAnimationFrame(seek);
+  // phones and tablets don't load a video until it plays, so scrubbing shows nothing there: play it muted instead
+  const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
+  const chap = t => { const c = CH.filter(x => x[0] <= t + .01).pop(); $("#chapnow").textContent = c[1]; $("#chapbar").style.width = (Math.min(1, t / dur) * 100) + "%"; $("#chaptc").textContent = `${fmt(t)} / ${fmt(dur)}`; };
+  if (touch) {
+    vid.loop = true; vid.muted = true; vid.setAttribute("autoplay", "");
+    new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vid.play().catch(() => {}) : vid.pause()), { threshold: .25 }).observe(vid);
+    vid.addEventListener("timeupdate", () => chap(vid.currentTime));
+  } else {
+    const seek = () => { if (!vid.seeking && Math.abs(vid.currentTime - target) > .03) { try { vid.currentTime = target; } catch (_) {} } requestAnimationFrame(seek); };
+    requestAnimationFrame(seek);
+  }
   G.set("#screen", { scale: .34, borderRadius: 40, opacity: 0, rotateX: 18, transformPerspective: 1600 });
   ST.create({ trigger: "#film", start: "top top", end: "bottom bottom", scrub: reduced ? true : .6,
     onUpdate: s => { const p = s.progress, g = Math.min(1, p / .12), e = 1 - Math.pow(1 - g, 3);
       G.set("#screen", { scale: .34 + .66 * e, opacity: Math.min(1, g * 3), borderRadius: 40 - 22 * e, rotateX: 18 * (1 - e) });
       G.set(".film-intro", { opacity: 1 - Math.min(1, p / .06), y: -p * 300 });
       window.HERO && HERO.set("fade", 1 - Math.min(1, p / .1));
-      const vp = Math.max(0, (p - .1) / .88); target = Math.min(dur - .05, vp * dur);
-      const c = CH.filter(x => x[0] <= target + .01).pop(); $("#chapnow").textContent = c[1];
-      $("#chapbar").style.width = (Math.min(1, vp) * 100) + "%"; $("#chaptc").textContent = `${fmt(target)} / ${fmt(dur)}`;
+      if (!touch) { const vp = Math.max(0, (p - .1) / .88); target = Math.min(dur - .05, vp * dur); chap(target); }
     } });
   ST.create({ trigger: "#how", start: "top bottom", end: "bottom top", onUpdate: s => window.HERO && HERO.set("scroll", s.progress) });
 
