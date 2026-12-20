@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use AntiClip</title>
+<meta name="claude:search" content="Step-by-step guide for the AntiClip Windows app: installing, connecting a YouTube channel, fixing the YouTube bot check, clipping live streams, videos and past streams, setting the vertical layout, captions, uploads, tabs and troubleshooting. Searchable documentation page with a sticky contents sidebar, numbered steps and screenshots.">
+<meta name="description" content="Every step of using AntiClip: install, connect YouTube, clip live streams and videos, layouts, captions, uploads and fixes for common problems.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  /* ---------- guide layout ---------- */
+  .ghead { position: relative; padding: 10.5rem 0 4.5rem; overflow: hidden; border-bottom: 1px solid var(--line); }
+  #gfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .ghead .wrap { position: relative; z-index: 1; }
+  .ghead h1 { font-size: clamp(2.75rem, 6.4vw, 5.5rem); letter-spacing: -.05em; }
+  .ghead p { color: var(--ink-2); font-size: 1.25rem; margin-top: 1.25rem; max-width: 38.75rem; }
+  .search { position: relative; margin-top: 2.25rem; max-width: 38.75rem; }
+  .search input { width: 100%; height: 3.75rem; padding: 0 4rem 0 3.5rem; border-radius: 1rem; border: 1px solid var(--line-2); background: rgba(24,24,27,.8); color: var(--ink); font: 1.0625rem var(--font); outline: none; backdrop-filter: blur(0.625rem); transition: border-color .3s, box-shadow .3s; }
+  .search input:focus { border-color: var(--v); box-shadow: 0 0 0 0.25rem rgba(139,92,246,.18); }
+  .search svg { position: absolute; left: 1.25rem; top: 1.25rem; width: 1.25rem; height: 1.25rem; color: var(--ink-2); z-index: 1; pointer-events: none; }
+  .search kbd { position: absolute; right: 1.125rem; top: 1.0625rem; }
+  .quick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+  .quick a { padding: 0.5rem 0.875rem; border-radius: 6.1875rem; border: 1px solid var(--line); color: var(--ink-2); font-size: 0.875rem; background: rgba(17,17,20,.6); transition: color .25s, border-color .25s; }
+  .quick a:hover { color: var(--ink); border-color: var(--line-2); }
+
+  .gbody { display: grid; grid-template-columns: 16.25rem minmax(0, 1fr); gap: 4.5rem; padding: 4rem 0 7.5rem; }
+  .toc { position: sticky; top: 6.5rem; align-self: start; max-height: calc(100vh - 8rem); overflow: auto; padding-right: 0.5rem; }
+  .toc .prog { display: grid; gap: 0.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.875rem; background: var(--frame); margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--ink-2); }
+  .toc .prog b { color: var(--ink); font-weight: 600; }
+  .toc .prog .bar { height: 0.25rem; border-radius: 0.25rem; background: var(--hover); overflow: hidden; } .toc .prog .bar i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .6s var(--ease); }
+  .toc h5 { margin: 1.25rem 0 0.5rem; font-size: 0.8125rem; color: var(--ink-3); font-weight: 500; }
+  .toc a { position: relative; display: flex; align-items: center; gap: 0.625rem; padding: 0.4375rem 0.75rem; border-radius: 0.625rem; color: var(--ink-2); font-size: 0.9375rem; transition: color .25s, background .25s; }
+  .toc a:hover { color: var(--ink); background: var(--frame); }
+  .toc a.on { color: var(--ink); background: var(--card); }
+  .toc a.on::before { content: ""; position: absolute; left: 0; top: 0.5625rem; bottom: 0.5625rem; width: 2px; border-radius: 2px; background: var(--grad); }
+  .toc a .ok { margin-left: auto; width: 1rem; height: 1rem; border-radius: 50%; border: 1.5px solid var(--line-2); flex: none; display: grid; place-items: center; }
+  .toc a.done .ok { background: var(--grad); border-color: transparent; }
+  .toc a.done .ok::after { content: ""; width: 0.375rem; height: 0.1875rem; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+  .toc a.hide { display: none; }
+  @media (max-width: 1000px) { .gbody { grid-template-columns: 1fr; gap: 0; } .toc { position: static; max-height: none; margin-bottom: 2.5rem; } .toc nav { display: flex; flex-wrap: wrap; gap: 0.25rem; } .toc h5 { width: 100%; } }
+
+  /* ---------- article ---------- */
+  .doc { max-width: 48.75rem; }
+  .doc section { padding: 0.5rem 0 4.5rem; scroll-margin-top: 6rem; }
+  .doc section + section { border-top: 1px solid var(--line); padding-top: 4rem; }
+  .doc section.hide { display: none; }
+  .doc h2 { font-size: clamp(1.875rem, 3.4vw, 2.625rem); display: flex; align-items: baseline; gap: 0.875rem; }
+  .doc h2 a.anchor { opacity: 0; color: var(--ink-3); font-size: .6em; transition: opacity .2s; }
+  .doc h2:hover a.anchor { opacity: 1; }
+  .doc .intro { color: var(--ink-2); font-size: 1.125rem; margin-top: 1rem; }
+  .doc h3 { font-size: 1.3125rem; letter-spacing: -.02em; margin: 2.5rem 0 0; }
+  .doc p { margin-top: 0.875rem; color: #D4D4D8; }
+  .doc b { color: var(--ink); font-weight: 600; }
+  .doc ul.plain { margin: 0.875rem 0 0; padding-left: 1.25rem; color: #D4D4D8; } .doc ul.plain li { margin-top: 0.5rem; } .doc ul.plain li::marker { color: var(--v-ink); }
+  ol.steps { list-style: none; padding: 0; margin: 1.75rem 0 0; counter-reset: s; display: grid; gap: 0.25rem; }
+  ol.steps > li { counter-increment: s; position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1.125rem; padding: 1.125rem 0; }
+  ol.steps > li::before { content: counter(s); width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; display: grid; place-items: center; font-weight: 600; font-size: 0.9375rem; background: var(--card); border: 1px solid var(--line-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+  ol.steps > li::after { content: ""; position: absolute; left: 1.0625rem; top: 3.875rem; bottom: -6px; width: 2px; background: linear-gradient(var(--line-2), transparent); }
+  ol.steps > li:last-child::after { display: none; }
+  ol.steps > li > div > b:first-child { display: block; font-size: 1.0625rem; }
+  ol.steps > li p { margin-top: 0.375rem; color: var(--ink-2); }
+  .ui { display: inline-flex; align-items: center; padding: 1px 0.5rem; border-radius: 0.375rem; background: var(--card); border: 1px solid var(--line-2); color: var(--ink); font-size: .92em; white-space: nowrap; }
+  .call { margin-top: 1.5rem; padding: 1.125rem 1.25rem 1.125rem 3.5rem; border-radius: 0.875rem; position: relative; border: 1px solid var(--line); background: var(--frame); color: var(--ink-2); }
+  .call::before { content: ""; position: absolute; left: 1.25rem; top: 1.25rem; width: 1.25rem; height: 1.25rem; border-radius: 0.375rem; }
+  .call b { color: var(--ink); }
+  .call.tip { border-color: rgba(139,92,246,.35); background: rgba(139,92,246,.07); } .call.tip::before { background: var(--grad); }
+  .call.warn { border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.06); } .call.warn::before { background: var(--warn); }
+  .call.err { border-color: rgba(244,63,94,.35); background: rgba(244,63,94,.06); } .call.err::before { background: var(--live); }
+  figure { margin: 1.75rem 0 0; }
+  figure button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: #000; cursor: zoom-in; }
+  figure img { width: 100%; transition: transform .8s var(--ease); }
+  figure button:hover img { transform: scale(1.015); }
+  figcaption { margin-top: 0.625rem; font-size: 0.875rem; color: var(--ink-3); }
+  .path { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.75rem; padding: 0.625rem 0.625rem 0.625rem 1rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--frame); font-family: var(--mono); font-size: 0.875rem; color: var(--ink); overflow-x: auto; }
+  .path span { flex: 1; white-space: nowrap; }
+  .path button { flex: none; height: 2rem; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); font: 0.8125rem var(--font); cursor: pointer; }
+  .path button.ok { color: var(--ok); border-color: rgba(34,197,94,.4); }
+  .done-row { margin-top: 1.75rem; display: flex; align-items: center; gap: 0.75rem; color: var(--ink-2); font-size: 0.9375rem; }
+  .done-row input { width: 1.375rem; height: 1.375rem; accent-color: var(--v); }
+  table.keys { width: 100%; border-collapse: collapse; margin-top: 1.5rem; font-size: 0.9375rem; }
+  table.keys td { padding: 0.875rem 0; border-bottom: 1px solid var(--line); color: var(--ink-2); } table.keys td:first-child { width: 13.75rem; }
+  .fixes { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
+  .fixes details { border: 1px solid var(--line); border-radius: 0.875rem; background: var(--frame); }
+  .fixes summary { list-style: none; cursor: pointer; padding: 1.125rem 1.25rem; font-weight: 500; display: flex; justify-content: space-between; gap: 1rem; }
+  .fixes summary::-webkit-details-marker { display: none; }
+  .fixes summary::after { content: "+"; color: var(--ink-3); font-size: 1.25rem; line-height: 1; transition: transform .35s var(--ease); } .fixes details[open] summary::after { transform: rotate(45deg); }
+  .fixes .fx { padding: 0 1.25rem 1.25rem; color: var(--ink-2); } .fixes .fx p { color: var(--ink-2); margin-top: 0.5rem; }
+  .pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .noresult { display: none; padding: 2.5rem; border: 1px dashed var(--line-2); border-radius: 1rem; color: var(--ink-2); text-align: center; }
+  mark { background: rgba(139,92,246,.35); color: #fff; border-radius: 0.1875rem; padding: 0 2px; }
+  .zoom { position: fixed; inset: 0; z-index: 150; background: rgba(5,5,7,.9); backdrop-filter: blur(0.5rem); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); cursor: zoom-out; }
+  .zoom.open { opacity: 1; pointer-events: auto; }
+  .zoom img { max-width: 94vw; max-height: 90vh; border-radius: 0.75rem; box-shadow: 0 0 0 1px var(--line-2); }
+</style>
+</head>
+<body>
+<div class="curtain"><img src="img/logo-mark.svg" alt=""></div>
+<nav class="nav"><div class="bar">
+  <a class="brand" href="index.html" aria-label="AntiClip home"><img class="m" src="img/logo-mark.svg" alt=""><img class="w" src="img/wordmark-dark.svg" alt="AntiClip"></a>
+  <div class="links"><a href="index.html#film">Film</a><a href="index.html#how">How it works</a><a href="index.html#faq">FAQ</a><a href="guide.html" aria-current="page">Guide</a></div>
+  <a class="btn sm primary" href="AntiClip-Setup-1.1.0.exe" data-cursor="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>Download</a>
+</div></nav>
+
+<header class="ghead">
+  <canvas id="gfx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 data-split>How to use AntiClip</h1>
+    <p data-rise>Every step, from installing the app to your first uploaded Short, plus fixes for the problems people hit most.</p>
+    <div class="search" data-rise=".1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search the guide, e.g. captions, bot, upload" autocomplete="off" aria-label="Search the guide">
+      <kbd>/</kbd>
+    </div>
+    <div class="quick" data-rise=".15"><a href="#install">Install</a><a href="#connect-youtube">Connect YouTube</a><a href="#bot-check">“Not a bot” error</a><a href="#live">Clip a live stream</a><a href="#videos">Clip a past stream</a><a href="#troubleshooting">Troubleshooting</a></div>
+  </div>
+</header>
+
+<div class="wrap gbody">
+  <aside class="toc" aria-label="Contents">
+    <div class="prog"><span><b id="pdone">0</b> of <b id="ptotal">5</b> setup steps done</span><span class="bar"><i id="pbar"></i></span></div>
+    <nav id="tocnav"></nav>
+  </aside>
+
+  <article class="doc" id="doc">
+    <p class="noresult" id="noresult">Nothing in the guide matches that. Try a shorter word, like “upload” or “layout”.</p>
+
+    <section id="install" data-group="Set up" data-setup>
+      <h2>Install AntiClip <a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+      <p class="intro">AntiClip runs on Windows 10 and Windows 11 (64-bit). It installs for your user account only, so you don’t need an administrator password.</p>
+      <ol class="steps">
+        <li><div><b>Download the installer</b><p>Click <span class="ui">Download for Windows</span> on the home page. You’ll get <b>AntiClip-Setup-1.1.0.exe</b> (about 125 MB).</p></div></li>
+        <li><div><b>Open it</b><p>Double-click the file in your Downloads folder.</p></div></li>
+        <li><div><b>Get past the SmartScreen warning</b><p>If Windows shows <b>“Windows protected your PC”</b>, click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>. This appears because the installer isn’t signed with a paid certificate yet.</p></div></li>
+        <li><div><b>Follow the installer</b><p>Click <span class="ui">Next</span>, keep the suggested folder, then <span class="ui">Install</span>. It creates a Start menu entry and a desktop shortcut.</p></div></li>
+        <li><div><b>Open AntiClip</b><p>Leave <span class="ui">Launch AntiClip</span> ticked on the last screen, or open it from the Start menu. A short logo animation plays while the engine starts.</p></div></li>
+      </ol>
+      <div class="call tip"><b>Updating later?</b> Run the new installer over the old one. Your clips, settings, tabs and sign-ins are kept, because they live in a separate folder (see <a href="#files" style="color:var(--v-ink)">Where your files are</a>).</div>
+      <p>The app is installed here:</p>
+      <div class="path"><span>%LOCALAPPDATA%\Programs\AntiClip</span><button data-copy>Copy</button></div>
+      <label class="done-row"><input type="checkbox" data-done="install"> I’ve installed AntiClip</label>
+    </section>
+
+    <section id="first-look" data-group="Set up" data-setup>
+      <h2>Find your way around <a class="anchor" href="#first-look" aria-label="Link to this section">#</a></h2>
+      <p class="intro">The window has three parts: tabs along the top, pages down the left, and the work area.</p>
+      <figure><button data-zoom><img src="img/live.jpg" alt="AntiClip's Live page with two streams" loading="lazy"></button><figcaption>The Live page, with two streams being watched. Stream names here are examples.</figcaption></figure>
+      <h3>Along the top</h3>
+      <ul class="plain">
+        <li><b>Tabs.</b> Each tab is its own workspace with its own YouTube account and up to five streams. <span class="ui">+</span> opens a new one. See <a href="#tabs" style="color:var(--v-ink)">Work with several channels</a>.</li>
+        <li><b>Sun / moon button.</b> Switches between the dark and light look.</li>
+        <li><b>Window buttons.</b> Minimise, maximise and close, at the far right. Drag the empty part of the tab bar to move the window; double-click it to maximise.</li>
+      </ul>
+      <h3>Down the left</h3>
+      <ul class="plain">
+        <li><b>Live</b>: start and watch live streams. <b>Videos</b>: clip finished videos and past streams. <b>Watchlist</b>: channels that start clipping when they go live. <b>Clips</b>: everything AntiClip has made.</li>
+        <li><b>Layout editor</b>, <b>Settings</b> and <b>Activity</b> (a live log of what AntiClip is doing).</li>
+        <li>At the bottom, the <b>YouTube account</b> card for this tab, and the <b>system</b> card: whether ffmpeg is ready, which graphics card was found, and how video is encoded.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" data-done="first-look"> I know my way around</label>
+    </section>
+
+    <section id="connect-youtube" data-group="Set up" data-setup>
+      <h2>Connect a YouTube channel <a class="anchor" href="#connect-youtube" aria-label="Link to this section">#</a></h2>
+      <p class="intro">To upload, AntiClip needs permission from Google. You create a free “OAuth client” once, give its file to AntiClip, then sign in. It takes about ten minutes the first time.</p>
+      <h3>Part 1: create the Google file</h3>
+      <ol class="steps">
+        <li><div><b>Open Google Cloud</b><p>Go to <b>console.cloud.google.com</b>, sign in with the Google account that owns your channel, and create a new project (any name, e.g. “AntiClip”).</p></div></li>
+        <li><div><b>Turn on the YouTube API</b><p>Open <span class="ui">APIs &amp; Services</span> → <span class="ui">Library</span>, search for <b>YouTube Data API v3</b> and click <span class="ui">Enable</span>.</p></div></li>
+        <li><div><b>Set up the consent screen</b><p>Open <span class="ui">OAuth consent screen</span>, choose <b>External</b>, fill in an app name and your email, and save.</p></div></li>
+        <li><div><b>Add yourself as a test user</b><p>On the same screen, under <span class="ui">Test users</span>, add the Google account you’ll sign in with. <b>Skipping this is what causes “Error 403: access_denied”.</b></p></div></li>
+        <li><div><b>Create the client</b><p>Open <span class="ui">Credentials</span> → <span class="ui">Create credentials</span> → <span class="ui">OAuth client ID</span>, choose <b>Desktop app</b>, then <span class="ui">Download JSON</span>. Keep that file somewhere you can find it.</p></div></li>
+      </ol>
+      <h3>Part 2: sign in from AntiClip</h3>
+      <ol class="steps">
+        <li><div><b>Open the upload settings</b><p>In AntiClip go to <span class="ui">Settings</span> → <span class="ui">Titles &amp; upload</span>. You can also click <span class="ui">Connect one to this tab</span> on the YouTube card at the bottom left.</p></div></li>
+        <li><div><b>Add the file</b><p>Click <span class="ui">Add client_secret.json</span> and pick the file you downloaded.</p></div></li>
+        <li><div><b>Sign in</b><p>Click <span class="ui">Sign in with Google</span>. Your browser opens. Choose your account; if Google says the app isn’t verified, click <span class="ui">Continue</span>, then allow access.</p></div></li>
+        <li><div><b>Check the card</b><p>The YouTube card now shows your channel name. Uploads from this tab go there.</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/set_upload.jpg" alt="Titles and upload settings with the YouTube account card and setup steps" loading="lazy"></button><figcaption>Settings → Titles &amp; upload. “How do I get this file?” shows the same steps inside the app.</figcaption></figure>
+      <div class="call warn"><b>Two Google rules to know.</b> Videos uploaded through an API project that Google hasn’t audited are kept <b>private</b> until the project passes YouTube’s API audit. And while the consent screen is in testing, the sign-in <b>expires after 7 days</b>, so sign in again when uploads stop.</div>
+      <label class="done-row"><input type="checkbox" data-done="connect-youtube"> My channel is connected</label>
+    </section>
+
+    <section id="bot-check" data-group="Set up" data-setup>
+      <h2>Fix “Sign in to confirm you’re not a bot” <a class="anchor" href="#bot-check" aria-label="Link to this section">#</a></h2>
+      <p class="intro">YouTube sometimes blocks apps that read streams without being signed in. AntiClip can read YouTube the way your signed-in browser does, using that browser’s cookies. It only reads them on your PC.</p>
+      <ol class="steps">
+        <li><div><b>Sign in to YouTube in your browser</b><p>Open youtube.com in the browser you normally use and make sure you’re signed in.</p></div></li>
+        <li><div><b>Choose the browser in AntiClip</b><p>Go to <span class="ui">Settings</span> → <span class="ui">YouTube access</span> and set <span class="ui">Use my YouTube cookies from</span> to that browser.</p></div></li>
+        <li><div><b>Test it</b><p>Click <span class="ui">Test now</span>. A green result means AntiClip can read YouTube again.</p></div></li>
+      </ol>
+      <div class="call warn"><b>Chrome, Edge and Brave lock their cookies while open.</b> If the test fails, close that browser completely (check the system tray) and test again, or use Firefox, or use the cookies.txt method below.</div>
+      <h3>Using a cookies.txt file instead</h3>
+      <ol class="steps">
+        <li><div><b>Install the extension</b><p>Add <b>Get cookies.txt LOCALLY</b> to your browser.</p></div></li>
+        <li><div><b>Export</b><p>Open youtube.com while signed in, click the extension, then <span class="ui">Export</span>.</p></div></li>
+        <li><div><b>Import</b><p>In <span class="ui">YouTube access</span>, choose <span class="ui">A cookies.txt file I import</span>, then <span class="ui">Import cookies.txt</span> and pick the downloaded file.</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/set_access.jpg" alt="YouTube access settings with cookie source and Test now" loading="lazy"></button><figcaption>Settings → YouTube access.</figcaption></figure>
+      <label class="done-row"><input type="checkbox" data-done="bot-check"> YouTube access works</label>
+    </section>
+
+    <section id="live" data-group="Clip" data-setup>
+      <h2>Clip a live stream <a class="anchor" href="#live" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Give AntiClip a live stream and it records it, watches the chat, and makes a clip each time chat spikes.</p>
+      <ol class="steps">
+        <li><div><b>Open Live</b><p>Click <span class="ui">Live</span> in the left menu.</p></div></li>
+        <li><div><b>Paste the stream</b><p>Paste a live stream link or a channel’s <b>@handle</b> into the box. For several streams, put one per line (up to five per tab).</p></div></li>
+        <li><div><b>Pick a layout</b><p>Click the layout button next to the box to choose how the vertical clip is framed: Blur fit, Center crop, Facecam split, or one of your saved layouts.</p></div></li>
+        <li><div><b>Choose what happens to clips</b><p>The dropdown sets uploads for these streams: the tab’s default, auto-upload, review first, or save only.</p></div></li>
+        <li><div><b>Set the clip length</b><p>Drag the <span class="ui">Clip length</span> slider. 35 seconds is the default.</p></div></li>
+        <li><div><b>Start</b><p>Click <span class="ui">Start clipping</span> (or press <kbd>Enter</kbd>, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> with several lines).</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/hd_live.jpg" alt="Live page with three stream cards, one showing a chat spike" loading="lazy"></button><figcaption>Each stream gets a card. A violet border and “Spike” mean it’s clipping right now. Names are examples.</figcaption></figure>
+      <h3>Reading a stream card</h3>
+      <ul class="plain">
+        <li><b>Chat speed vs normal</b>: how fast chat is moving compared with its usual pace. A clip is made when it passes your sensitivity (2.5× by default).</li>
+        <li>For the first <b>60 seconds</b> the card says it’s <b>learning</b> the chat’s normal speed. No automatic clips happen then.</li>
+        <li><b>Sensitivity</b> and <b>Clip length</b> sliders change this stream only. <span class="ui">Clip now</span> makes a clip of the last moments by hand. The red square stops the stream.</li>
+        <li>After a clip, AntiClip waits <b>45 seconds</b> before the next automatic one, and makes at most <b>20 per hour</b> per stream. Both are in <span class="ui">Settings</span> → <span class="ui">Hype detection</span>.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" data-done="live"> I’ve clipped my first stream</label>
+    </section>
+
+    <section id="watchlist" data-group="Clip">
+      <h2>Start channels automatically <a class="anchor" href="#watchlist" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Add the streamers you clip, and AntiClip starts clipping them whenever they go live, even if you’re away.</p>
+      <ol class="steps">
+        <li><div><b>Open Watchlist</b><p>Click <span class="ui">Watchlist</span> in the left menu.</p></div></li>
+        <li><div><b>Add a channel</b><p>Type an <b>@handle</b> or paste a channel link, keep <span class="ui">Auto-start when live</span> on, and click <span class="ui">Add channel</span>.</p></div></li>
+        <li><div><b>Leave AntiClip open</b><p>Every <b>2 minutes</b> it checks whether each channel is live. When one is, its stream appears on the Live page by itself. You can change the interval in <span class="ui">Settings</span> → <span class="ui">General</span>.</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/watchlist.jpg" alt="Watchlist page with one channel" loading="lazy"></button><figcaption>Each channel has its own on/off switch for auto-start.</figcaption></figure>
+    </section>
+
+    <section id="videos" data-group="Clip">
+      <h2>Clip videos and past streams <a class="anchor" href="#videos" aria-label="Link to this section">#</a></h2>
+      <p class="intro">AntiClip can find the best moments in something that has already happened: a finished YouTube video, a past live stream, or a video file on your PC.</p>
+      <ol class="steps">
+        <li><div><b>Open Videos</b><p>Click <span class="ui">Videos</span> in the left menu.</p></div></li>
+        <li><div><b>Add what you want clipped</b><p>Paste YouTube video or past-stream links (one per line), or click <span class="ui">Choose files</span> to pick videos from your PC.</p></div></li>
+        <li><div><b>Pick layout and length</b><p>Use the layout button and the <span class="ui">Clip length</span> slider, as on the Live page.</p></div></li>
+        <li><div><b>Find moments</b><p>Click <span class="ui">Find moments</span>. A row appears for each video and shows its progress: finding moments, downloading, clipping, done.</p></div></li>
+        <li><div><b>Clip more if you like</b><p>The best <b>5</b> moments are clipped automatically. Every moment it found is listed, and <span class="ui">Open clip</span> shows the ones already made.</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/videos.jpg" alt="Videos page with one finished video and its moment graph" loading="lazy"></button><figcaption>The graph shows how strong each part of the video was. Shaded areas became clips.</figcaption></figure>
+      <div class="call tip"><b>How it decides.</b> Past streams use the chat replay and YouTube’s “most replayed” graph. Local files use loudness. In <span class="ui">Settings</span> → <span class="ui">Videos &amp; past streams</span> you can set <b>Clips per video</b> and <b>How viral a moment must be</b> (lower means more clips).</div>
+    </section>
+
+    <section id="layout" data-group="Make it look right">
+      <h2>Set up the vertical layout <a class="anchor" href="#layout" aria-label="Link to this section">#</a></h2>
+      <p class="intro">AntiClip can’t always tell where a streamer’s facecam is. The layout editor lets you draw it once and reuse it.</p>
+      <ol class="steps">
+        <li><div><b>Open the Layout editor</b><p>Click <span class="ui">Layout editor</span> in the left menu.</p></div></li>
+        <li><div><b>Pick a source</b><p>Choose a running live stream, a clip or a video from the dropdown, so you’re drawing on a real frame.</p></div></li>
+        <li><div><b>Choose the shape</b><p><span class="ui">Facecam + gameplay</span> stacks two regions; <span class="ui">One region</span> uses a single crop. With two, pick <span class="ui">Cam on top</span> or <span class="ui">Cam at bottom</span> and set <span class="ui">Cam height</span>.</p></div></li>
+        <li><div><b>Draw the boxes</b><p>Drag the boxes over the facecam and the part of the screen you want. Drag a corner to resize. The phone on the right shows exactly how clips will be cut.</p></div></li>
+        <li><div><b>Check it</b><p>Click <span class="ui">Check with a real render</span> to see a real frame cut with this layout.</p></div></li>
+        <li><div><b>Save and use it</b><p>Name it and click <span class="ui">Save layout</span>. Then click <span class="ui">Use as my default layout</span>, or pick a stream and click <span class="ui">Apply</span>.</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/layout.jpg" alt="Layout editor with facecam and gameplay boxes and a phone preview" loading="lazy"></button><figcaption>The layout editor, drawing on AntiClip’s demo test pattern.</figcaption></figure>
+    </section>
+
+    <section id="library" data-group="Make it look right">
+      <h2>Review, edit and upload clips <a class="anchor" href="#library" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Every clip lands in <b>Clips</b>, whether it came from a live stream or a video.</p>
+      <ol class="steps">
+        <li><div><b>Find a clip</b><p>Open <span class="ui">Clips</span>. Filter by status (<b>All, Needs review, Ready, Uploaded, Processing, Failed, Upload failed</b>), by streamer, or search titles and chat.</p></div></li>
+        <li><div><b>Open it</b><p>Click a clip to play it and see its details.</p></div></li>
+        <li><div><b>Edit the text</b><p>On <span class="ui">Details</span>, change the title, description and tags, then click <span class="ui">Save details</span>.</p></div></li>
+        <li><div><b>Change the video</b><p>On <span class="ui">Edit &amp; re-render</span>, move the start and end, change the hook, layout or caption style, then click <span class="ui">Re-render clip</span>.</p></div></li>
+        <li><div><b>Upload or tidy up</b><p><span class="ui">Upload to YouTube</span> sends it now. <span class="ui">Show in folder</span> opens the file. <span class="ui">Delete</span> removes it.</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/editor.jpg" alt="Clip editor with the video on the left and details on the right" loading="lazy"></button><figcaption>The clip editor. <span class="ui">Transcript &amp; chat</span> shows what was said and what chat wrote.</figcaption></figure>
+      <div class="call tip"><b>Can’t re-edit an old clip?</b> The original footage is kept for <b>3 days</b> so you can trim and re-render. Change this in <span class="ui">Settings</span> → <span class="ui">General</span> → <span class="ui">Keep source footage for re-editing</span>.</div>
+    </section>
+
+    <section id="captions" data-group="Make it look right">
+      <h2>Captions and effects <a class="anchor" href="#captions" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Set the style once in <span class="ui">Settings</span> and every new clip uses it.</p>
+      <ol class="steps">
+        <li><div><b>Pick a caption preset</b><p><span class="ui">Settings</span> → <span class="ui">Captions</span>, then choose Classic, Bold Green, Big &amp; Loud, Minimal or Neon. The phone preview on the right updates as you go.</p></div></li>
+        <li><div><b>Fine-tune it</b><p>Change the font (any font installed on Windows), size, text and active-word colours, outline, shadow, vertical position, UPPERCASE, and how many words show at once.</p></div></li>
+        <li><div><b>Set the language</b><p>Leave <span class="ui">Spoken language</span> on auto, or pick the stream’s language for better captions.</p></div></li>
+        <li><div><b>Add effects</b><p>In <span class="ui">Settings</span> → <span class="ui">Effects</span>: a hook title at the start, real chat messages on screen, a zoom punch and white flash on the peak, a progress bar, and loudness set for Shorts (-14 LUFS).</p></div></li>
+      </ol>
+      <figure><button data-zoom><img src="img/set_captions.jpg" alt="Caption settings with style presets and a phone preview" loading="lazy"></button><figcaption>Settings → Captions.</figcaption></figure>
+    </section>
+
+    <section id="upload-settings" data-group="Make it look right">
+      <h2>Titles and upload rules <a class="anchor" href="#upload-settings" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Decide what happens when a clip is ready, and how it’s titled. All of it is in <span class="ui">Settings</span> → <span class="ui">Titles &amp; upload</span>.</p>
+      <ol class="steps">
+        <li><div><b>When a clip is ready</b><p><b>Auto-upload every clip</b>, <b>Review first, upload on approve</b> (clips wait in Needs review), or <b>Don’t upload, just save</b>.</p></div></li>
+        <li><div><b>Privacy and category</b><p>Public, Unlisted or Private, and a YouTube category such as Gaming.</p></div></li>
+        <li><div><b>Titles and descriptions</b><p>Choose how titles are written, and edit the templates. Placeholders like <code>{streamer}</code> and <code>{stream_title}</code> are filled in for each clip.</p></div></li>
+        <li><div><b>Limits</b><p><span class="ui">Max uploads per day</span> stops at 50 by default.</p></div></li>
+      </ol>
+      <div class="call warn"><b>Google’s API quota is smaller than that.</b> A new Google Cloud project gets 10,000 quota units a day and each upload uses about 1,600, so roughly six uploads a day per project unless you ask Google for more.</div>
+    </section>
+
+    <section id="tabs" data-group="Everyday">
+      <h2>Work with several channels <a class="anchor" href="#tabs" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Tabs work like a browser’s. Each tab has its own YouTube account, its own five streams and its own clips, and all tabs run at the same time.</p>
+      <ol class="steps">
+        <li><div><b>Open a tab</b><p>Click <span class="ui">+</span> in the tab bar, or press <kbd>Ctrl</kbd>+<kbd>T</kbd>.</p></div></li>
+        <li><div><b>Name it</b><p>Double-click the tab and type a name, such as the channel it uploads to.</p></div></li>
+        <li><div><b>Connect its channel</b><p>Follow <a href="#connect-youtube" style="color:var(--v-ink)">Connect a YouTube channel</a> while that tab is open. Each tab keeps its own sign-in.</p></div></li>
+        <li><div><b>Switch and close</b><p><kbd>Ctrl</kbd>+<kbd>Tab</kbd> moves to the next tab; <kbd>Ctrl</kbd>+<kbd>W</kbd> closes the current one.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="performance" data-group="Everyday">
+      <h2>Speed, and laptops without a GPU <a class="anchor" href="#performance" aria-label="Link to this section">#</a></h2>
+      <p class="intro">AntiClip works without a graphics card. It’s just slower.</p>
+      <ul class="plain">
+        <li><b>No NVIDIA card:</b> video is encoded on the CPU and captions use a smaller speech model. One 1080p clip can take a few minutes, so “Processing” for 2–5 minutes is normal.</li>
+        <li><b>With an NVIDIA card:</b> AntiClip downloads the GPU libraries it needs by itself the first time and then renders much faster. The system card at the bottom left shows what’s in use.</li>
+        <li><b>Keep it smooth:</b> leave <span class="ui">Clips rendered at the same time</span> at <b>1</b> on a laptop, and clip fewer streams at once if the fan never stops.</li>
+      </ul>
+      <figure><button data-zoom><img src="img/set_general.jpg" alt="General settings" loading="lazy"></button><figcaption>Settings → General: appearance, clips folder, streams per tab and rendering.</figcaption></figure>
+    </section>
+
+    <section id="troubleshooting" data-group="Everyday">
+      <h2>Troubleshooting <a class="anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Most problems show up in <span class="ui">Activity</span> first. Open it and look for yellow or red lines.</p>
+      <div class="fixes">
+        <details><summary>“Error 403: access_denied” when signing in to Google</summary><div class="fx"><p>Your Google account isn’t a test user of your OAuth project. In Google Cloud, open <b>OAuth consent screen</b> → <b>Test users</b>, add the account, then sign in again.</p></div></details>
+        <details><summary>“Sign in to confirm you’re not a bot”</summary><div class="fx"><p>Give AntiClip your browser’s YouTube cookies. See <a href="#bot-check" style="color:var(--v-ink)">Fix the bot check</a>.</p></div></details>
+        <details><summary>Clips have no captions</summary><div class="fx"><p>Check that <b>Auto captions</b> is on in Settings → Captions. Open the clip and click <b>Re-render clip</b>; AntiClip tries the captions again. If it still fails, Activity says why (for example, no speech in the clip).</p></div></details>
+        <details><summary>A clip stays on “Processing” for a long time</summary><div class="fx"><p>Without a graphics card a clip can take a few minutes, and clips queue one after another. Check the system card and Activity. If many are waiting, lower the number of streams or keep <b>Clips rendered at the same time</b> at 1.</p></div></details>
+        <details><summary>Uploads stopped or say “Upload failed”</summary><div class="fx"><p>The Google sign-in may have expired (testing sign-ins last 7 days): sign in again in Settings → Titles &amp; upload. You may also have hit Google’s daily API quota; it resets the next day. Then open the clip and click <b>Upload to YouTube</b>.</p></div></details>
+        <details><summary>Uploaded Shorts are private</summary><div class="fx"><p>Google keeps uploads from unaudited API projects private. You can make them public by hand in YouTube Studio, or apply for Google’s YouTube API audit for your project.</p></div></details>
+        <details><summary>“ffmpeg missing” on the system card</summary><div class="fx"><p>AntiClip ships with ffmpeg, so this usually means an antivirus moved it. Restore it from quarantine or reinstall AntiClip.</p></div></details>
+        <details><summary>Nothing happens when I open AntiClip</summary><div class="fx"><p>AntiClip may already be running in the background; opening it again brings the existing window forward. If no window appears, end <b>AntiClip</b> in Task Manager and open it again.</p></div></details>
+      </div>
+      <figure><button data-zoom><img src="img/logs.jpg" alt="Activity log" loading="lazy"></button><figcaption>Activity shows everything AntiClip does, live.</figcaption></figure>
+      <p>Everything in Activity is also written to a log file you can send with a question:</p>
+      <div class="path"><span>%APPDATA%\AntiClip\logs\anticlip.log</span><button data-copy>Copy</button></div>
+    </section>
+
+    <section id="files" data-group="Everyday">
+      <h2>Where your files are <a class="anchor" href="#files" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Paste a path into File Explorer’s address bar to open it.</p>
+      <h3>Finished Shorts</h3>
+      <p>One folder per streamer. Change it in Settings → General → Clips folder.</p>
+      <div class="path"><span>%USERPROFILE%\Videos\AntiClip</span><button data-copy>Copy</button></div>
+      <h3>Settings, sign-ins, library and logs</h3>
+      <div class="path"><span>%APPDATA%\AntiClip</span><button data-copy>Copy</button></div>
+      <h3>Uninstalling</h3>
+      <p>Open Windows <b>Settings</b> → <b>Apps</b>, find <b>AntiClip</b> and click <b>Uninstall</b>. Your clips and the folder above are kept; delete them yourself if you want them gone.</p>
+    </section>
+
+    <section id="shortcuts" data-group="Everyday">
+      <h2>Keyboard shortcuts <a class="anchor" href="#shortcuts" aria-label="Link to this section">#</a></h2>
+      <table class="keys">
+        <tr><td><kbd>Ctrl</kbd> + <kbd>T</kbd></td><td>New tab</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>W</kbd></td><td>Close this tab</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td><td>Next tab (add <kbd>Shift</kbd> for the previous one)</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Start clipping the stream in the Live box</td></tr>
+        <tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Start clipping several streams (one per line)</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close the open clip or dialog</td></tr>
+      </table>
+    </section>
+
+    <section id="mobile" data-group="Everyday">
+      <h2>Coming soon to iOS and Android <a class="anchor" href="#mobile" aria-label="Link to this section">#</a></h2>
+      <p class="intro">AntiClip is on its way to iPhone, iPad and Android phones and tablets. Until then, it runs on Windows 10 and 11. This guide will cover the phone apps when they arrive.</p>
+    </section>
+
+    <section id="support" data-group="Everyday">
+      <h2>Still stuck? <a class="anchor" href="#support" aria-label="Link to this section">#</a></h2>
+      <p class="intro">Send a short description of what happened, what you expected, and attach your <b>anticlip.log</b> (see Troubleshooting).</p>
+      <div class="path"><span id="support-email" class="fill">support@your-domain.com</span><button data-copy>Copy</button></div>
+      <div class="pager"><a class="btn" href="index.html">Back to the home page</a><a class="btn primary" href="AntiClip-Setup-1.1.0.exe" data-cursor="Download"><span class="lbl"><span>Download AntiClip</span><span>Download AntiClip</span></span></a></div>
+    </section>
+  </article>
+</div>
+
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Screenshot"><img id="zoomimg" src="img/logo-mark.svg" alt=""></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div class="brandcol"><img src="img/wordmark-dark.svg" alt="AntiClip"><p>Livestreams to Shorts, automatically. A Windows app that clips the moments chat reacts to.</p></div>
+      <div><h4>Product</h4><ul><li><a href="index.html#film">Film</a></li><li><a href="index.html#how">How it works</a></li><li><a href="AntiClip-Setup-1.1.0.exe">Download</a></li><li><a href="index.html#mobile">iOS &amp; Android (soon)</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#install">Install</a></li><li><a href="#connect-youtube">Connect YouTube</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 AntiClip</span><span>YouTube is a trademark of Google LLC. AntiClip is not affiliated with Google.</span></div>
+  </div>
+</footer>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/lenis.min.js"></script>
+<script src="js/site.js"></script>
+<script src="js/guide.js"></script>
+<script type="module" src="js/guidefx.js"></script>
+</body>
+</html>

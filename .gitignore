@@ -1,0 +1,10 @@
+# The installer is over GitHub's 100 MB limit: host it separately (see README)
+*.exe
+
+# Local notes
+README.txt
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

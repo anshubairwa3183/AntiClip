@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AntiClip: livestreams to Shorts, automatically</title>
+<meta name="claude:search" content="Marketing website for AntiClip, a Windows app that watches YouTube live streams and their chat, cuts the moments viewers react to and turns them into vertical Shorts with captions, then uploads them. Dark, cinematic SaaS landing page with a 3D stream ribbon hero, a scroll-played product film, feature walkthrough and a download button.">
+<meta name="description" content="AntiClip watches live streams and their chat, clips the moments viewers react to and turns them into captioned vertical Shorts on your own Windows PC.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  main { position: relative; z-index: 1; }
+  .sec { padding: 10rem 0; position: relative; }
+  .lead { font-size: 1.25rem; line-height: 1.55; color: var(--ink-2); max-width: 37.5rem; }
+  .h2 { font-size: clamp(2.5rem, 5.6vw, 4.75rem); }
+  .tag { display: inline-flex; align-items: center; gap: 0.5rem; height: 1.875rem; padding: 0 0.75rem; border: 1px solid var(--line-2); border-radius: 6.1875rem; font-size: 0.8125rem; color: var(--ink-2); background: rgba(24,24,27,.55); backdrop-filter: blur(0.5rem); }
+  .tag i { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0.25rem rgba(244,63,94,.18); }
+</style>
+</head>
+<body>
+<div class="curtain"><img src="img/logo-mark.svg" alt=""></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<nav class="nav"><div class="bar">
+  <a class="brand" href="index.html" aria-label="AntiClip home"><img class="m" src="img/logo-mark.svg" alt=""><img class="w" src="img/wordmark-dark.svg" alt="AntiClip"></a>
+  <div class="links"><a href="#film">Film</a><a href="#how">How it works</a><a href="#videos">Videos</a><a href="#faq">FAQ</a><a href="guide.html">Guide</a></div>
+  <a class="btn sm primary" href="AntiClip-Setup-1.1.0.exe" data-cursor="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>Download</a>
+</div></nav>
+
+<main>
+<!-- ================= HERO: a live stream on a screen, chat reacts, the moment becomes a Short ================= -->
+<style>
+  #hero { height: 100vh; position: relative; }
+  #hero .copy { position: absolute; left: 0; right: 0; bottom: clamp(3.5rem, 11vh, 7.5rem); }
+  #hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 18% 72%, rgba(9,9,11,.92), rgba(9,9,11,.55) 45%, transparent 75%); }
+  #hero h1 { font-size: clamp(3rem, 7vw, 6.75rem); letter-spacing: -.05em; line-height: .96; max-width: 11.5ch; }
+  #hero .lead { margin-top: 1.75rem; }
+  #hero .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+  #hero .meta { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; color: var(--ink-3); font-size: 0.875rem; }
+  #hero .meta b { color: var(--ink-2); font-weight: 500; }
+  .steps { position: absolute; right: max(1.5rem, calc((100vw - 77.5rem) / 2)); bottom: clamp(3.5rem, 11vh, 7.5rem); width: 18.75rem; display: grid; gap: 0.625rem; }
+  .step { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0.75rem; align-items: start; padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 0.875rem; background: rgba(17,17,20,.6); backdrop-filter: blur(0.875rem); color: var(--ink-3); font-size: 0.875rem; line-height: 1.45; transition: color .4s, border-color .4s, background .4s; }
+  .step b { display: block; color: var(--ink-2); font-weight: 600; font-size: 0.9375rem; transition: color .4s; }
+  .step .ic { width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; display: grid; place-items: center; border: 1px solid var(--line-2); transition: background .4s, border-color .4s; }
+  .step .ic svg { width: 0.875rem; height: 0.875rem; }
+  .step.on { color: var(--ink-2); border-color: rgba(139,92,246,.55); background: rgba(30,22,52,.6); }
+  .step.on b { color: var(--ink); } .step.on .ic { background: var(--grad); border-color: transparent; color: #fff; }
+  @media (max-width: 760px) {
+    #hero .lead { font-size: 1rem; margin-top: 1.125rem; }
+    #hero .ctas { margin-top: 1.5rem; flex-wrap: nowrap; gap: 0.5rem; }
+    #hero .ctas .btn + .btn { display: none; }
+    #hero .meta { margin-top: 1.125rem; font-size: 0.8125rem; }
+  }
+  @media (max-height: 560px) and (min-width: 561px) {
+    #hero h1 { font-size: clamp(2.25rem, 11vh, 4rem); }
+    #hero .lead { display: none; }
+    #hero .ctas .btn + .btn { display: none; }
+    #hero .ctas { margin-top: 1.25rem; } #hero .meta { margin-top: 0.75rem; }
+    #hero .copy { bottom: 1.5rem; }
+    #hero .ctas .btn + .btn, .scrollcue { display: none !important; }
+  }
+  .scrollcue { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%); display: grid; justify-items: center; gap: 0.625rem; color: var(--ink-3); font-size: 0.75rem; }
+  .scrollcue i { width: 1px; height: 2.75rem; background: linear-gradient(var(--v-ink), transparent); transform-origin: top; animation: cue 2.2s var(--ease) infinite; }
+  @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  @media (max-width: 1080px) { .steps { display: none; } }
+  @media (max-width: 760px) { .scrollcue { display: none; } }
+</style>
+<section id="hero" aria-label="AntiClip">
+  <div class="copy wrap">
+    <h1 id="h1">Every stream has a Short in it.</h1>
+    <p class="lead" id="hlead">AntiClip watches live streams and their chat, cuts the moments viewers react to and turns them into vertical Shorts with captions. On your own PC, while you do something else.</p>
+    <div class="ctas" id="hctas">
+      <a class="btn primary" href="AntiClip-Setup-1.1.0.exe" data-cursor="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span class="lbl"><span>Download for Windows</span><span>Download for Windows</span></span></a>
+      <a class="btn" href="#film" data-cursor="Watch"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg><span class="lbl"><span>Watch the film</span><span>Watch the film</span></span></a>
+    </div>
+    <div class="meta" id="hmeta"><span><b>Free</b> download</span><span>Windows 10 &amp; 11</span><span>Works without a GPU</span><span>v1.1.0</span><span>iOS &amp; Android soon</span></div>
+  </div>
+  <div class="scrollcue" aria-hidden="true">Scroll to clip<i></i></div>
+</section>
+
+<!-- ================= FILM: scroll plays the product film ================= -->
+<style>
+  #film { height: 560vh; position: relative; }
+  @media (max-width: 760px) { #film { height: 340vh; } }
+  #film .stage { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; overflow: hidden; }
+  .screen { position: relative; width: min(86vw, calc(78vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 1.125rem; overflow: hidden; background: #000;
+    box-shadow: 0 0 0 1px rgba(63,63,70,.7), 0 2.5rem 6.25rem -30px rgba(0,0,0,.95); will-change: transform; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; }
+  .screen .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(9,9,11,.6)); pointer-events: none; }
+  .chap { position: absolute; left: max(1.5rem, calc((100vw - 77.5rem) / 2)); bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+  .chap .now { font-size: 0.9375rem; color: var(--ink); font-weight: 500; min-width: 15rem; }
+  .chap .bar { width: min(36vw, 26.25rem); height: 0.1875rem; border-radius: 0.1875rem; background: rgba(63,63,70,.8); overflow: hidden; }
+  .chap .bar i { display: block; height: 100%; width: 0; background: var(--grad); }
+  .chap .tc { font-family: var(--mono); font-size: 0.8125rem; color: var(--ink-3); }
+  .sound { position: absolute; right: max(1.5rem, calc((100vw - 77.5rem) / 2)); bottom: 1.5rem; }
+  .film-intro { position: absolute; top: 15vh; left: 0; right: 0; text-align: center; pointer-events: none; }
+  .film-intro h2 { font-size: clamp(2.25rem, 5vw, 4rem); }
+  @media (max-width: 760px) { .chap .now { min-width: 0; } .chap .bar { display: none; } }
+</style>
+<section id="film" aria-label="Product film">
+  <div class="stage">
+    <div class="film-intro"><h2 id="filmh">Here’s the whole thing in forty seconds.</h2></div>
+    <div class="screen" id="screen" data-cursor="Scroll">
+      <video id="vid" src="media/film.mp4" poster="media/poster.jpg" muted playsinline preload="auto"></video>
+      <div class="shade"></div>
+    </div>
+    <div class="chap"><span class="now" id="chapnow">Intro</span><span class="bar"><i id="chapbar"></i></span><span class="tc" id="chaptc">0:00 / 0:40</span></div>
+    <button class="btn sm sound" id="soundbtn" data-cursor="Play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Play with sound</button>
+  </div>
+</section>
+
+<!-- film lightbox (plays normally, with sound) -->
+<style>
+  .lb { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: rgba(5,5,7,.86); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s var(--ease), visibility 0s .4s; }
+  .lb.open { opacity: 1; visibility: visible; pointer-events: auto; backdrop-filter: blur(0.625rem); transition: opacity .4s var(--ease); }
+  .lb video { width: min(92vw, calc(84vh * 16 / 9)); border-radius: 1rem; box-shadow: 0 0 0 1px var(--line-2); }
+  .lb .x { position: absolute; top: 1.5rem; right: 1.5rem; }
+</style>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="AntiClip film">
+  <button class="btn sm x" id="lbx">Close</button>
+  <video id="lbv" src="media/film.mp4" controls playsinline preload="none"></video>
+</div>
+
+<!-- ================= HOW: horizontal pipeline ================= -->
+<style>
+  #how { padding: 0; }
+  #how .pin { height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 4.5rem; overflow: hidden; }
+  #how .head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.25rem; }
+  #how .h2 { font-size: clamp(2.25rem, 4.4vw, 3.75rem); }
+  #how .head .lead { max-width: 28.75rem; }
+  .track { display: flex; gap: 1.5rem; padding-left: max(1.5rem, calc((100vw - 77.5rem) / 2)); width: max-content; will-change: transform; }
+  .panel { width: min(78vw, 61.25rem); height: min(calc(100vh - 21.25rem), 33.75rem); flex: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; border: 1px solid var(--line); border-radius: 1.5rem; overflow: hidden; background: linear-gradient(180deg, rgba(24,24,27,.92), rgba(17,17,20,.92)); }
+  .panel .txt { padding: 2.5rem; display: flex; flex-direction: column; }
+  .panel .k { display: flex; align-items: center; gap: 0.75rem; color: var(--v-ink); font-weight: 600; font-size: 0.9375rem; }
+  .panel .k svg { width: 1.25rem; height: 1.25rem; }
+  .panel h3 { font-size: clamp(1.875rem, 3.2vw, 2.75rem); margin-top: 1.25rem; }
+  .panel p { color: var(--ink-2); margin-top: 1rem; font-size: 1.0625rem; }
+  .panel ul { list-style: none; padding: 0; margin: auto 0 0; display: grid; gap: 0.625rem; font-size: 0.9375rem; color: var(--ink-2); }
+  .panel li { display: flex; gap: 0.625rem; align-items: baseline; } .panel li::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 2px; background: var(--grad); flex: none; transform: translateY(-2px); }
+  .panel .pic { position: relative; overflow: hidden; border-left: 1px solid var(--line); background: #0c0c0f; }
+  .panel .pic img { position: absolute; max-width: none; width: 190%; left: var(--px, -40%); top: var(--py, -10%); transition: transform 1.2s var(--ease); }
+  .panel:hover .pic img { transform: scale(1.04); }
+  .panel .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,12,15,.55), transparent 30%); pointer-events: none; }
+  /* where a sideways pinned scroll doesn't fit (phones, tablets, short laptop screens) the cards stack */
+  @media (max-width: 860px), (max-height: 699px) {
+    #how .pin { height: auto; overflow: visible; padding: 7.5rem 0 2rem; }
+    .track { flex-direction: column; width: auto; gap: 1rem; padding: 0; margin-inline: auto; max-width: min(var(--wrap), 100% - 3rem); }
+    .panel { width: auto; height: auto; } .panel .pic { min-height: 18rem; }
+  }
+  @media (max-width: 860px) { .panel { grid-template-columns: 1fr; height: auto; } .panel .pic { height: 16.25rem; border-left: 0; border-top: 1px solid var(--line); } .panel ul { margin-top: 1.5rem; } }
+</style>
+<section id="how" class="sec" aria-label="How it works">
+  <div class="pin">
+    <div class="wrap head"><h2 class="h2" data-split>From live stream<br>to Short, alone.</h2><p class="lead" data-rise>Five things happen to every moment. You don’t have to be there for any of them.</p></div>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+
+<!-- ================= SPEC SHEET ================= -->
+<style>
+  #spec .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  #spec .cell { padding: 2.25rem 1.75rem 0 0; }
+  #spec .cell + .cell { padding-left: 1.75rem; border-left: 1px solid var(--line); }
+  #spec .v { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 600; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #spec .v small { font-size: max(1rem, .42em); letter-spacing: -.02em; color: var(--ink-2); margin-left: 0.25rem; }
+  #spec .l { margin-top: 0.875rem; color: var(--ink-2); font-size: 1rem; max-width: 13.75rem; }
+  @media (max-width: 860px) { #spec .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #spec .cell:nth-child(3) { border-left: 0; padding-left: 0; } #spec .cell { padding-bottom: 2rem; } }
+</style>
+<section id="spec" class="sec" aria-label="Specifications">
+  <div class="wrap">
+    <h2 class="h2" data-split style="max-width: 14ch; margin-bottom: 4rem">Built for a laptop that’s already busy.</h2>
+    <div class="grid">
+      <div class="cell" data-rise><div class="v"><span data-count="5">5</span></div><p class="l">live streams recorded and clipped at once, in every tab</p></div>
+      <div class="cell" data-rise=".08"><div class="v">1080<small>×1920</small></div><p class="l">vertical Shorts, with word-by-word captions</p></div>
+      <div class="cell" data-rise=".16"><div class="v"><span data-count="35">35</span><small>s</small></div><p class="l">default clip length, adjustable with one slider</p></div>
+      <div class="cell" data-rise=".24"><div class="v"><span data-count="0">0</span></div><p class="l">graphics cards required. It encodes and captions on the CPU</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIDEOS & PAST STREAMS ================= -->
+<style>
+  #videos .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; }
+  .graph { position: relative; border: 1px solid var(--line); border-radius: 1.5rem; background: rgba(17,17,20,.85); padding: 1.75rem 1.75rem 1.25rem; }
+  .graph svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .graph .lg { display: flex; flex-wrap: wrap; gap: 0.5rem 1.375rem; margin-top: 1rem; font-size: 0.875rem; color: var(--ink-2); }
+  .graph .lg i { display: inline-block; width: 1.125rem; height: 0.1875rem; border-radius: 0.1875rem; vertical-align: middle; margin-right: 0.5rem; }
+  .graph .ttl { display: flex; justify-content: space-between; color: var(--ink-2); font-size: 0.875rem; margin-bottom: 1.125rem; }
+  .graph .ttl b { color: var(--ink); font-weight: 600; }
+  .feat { display: grid; gap: 1.125rem; margin-top: 2.25rem; }
+  .feat div { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.875rem; }
+  .feat .i { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; border: 1px solid var(--line-2); display: grid; place-items: center; color: var(--v-ink); }
+  .feat .i svg { width: 1.125rem; height: 1.125rem; }
+  .feat b { display: block; font-weight: 600; } .feat span { color: var(--ink-2); font-size: 0.9375rem; }
+  @media (max-width: 960px) { #videos .row { grid-template-columns: 1fr; gap: 3rem; } }
+</style>
+<section id="videos" class="sec" aria-label="Videos and past streams">
+  <div class="wrap row">
+    <div>
+      <h2 class="h2" data-split>Missed the stream? It still finds the moments.</h2>
+      <p class="lead" data-rise style="margin-top: 1.5rem">Paste a finished video or a past live stream, or pick files from your PC. AntiClip scores every second and clips the best ones.</p>
+      <div class="feat">
+        <div data-rise><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><p><b>Chat replay</b><span>How hard chat reacted, second by second.</span></p></div>
+        <div data-rise=".06"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></span><p><b>Most replayed</b><span>The parts viewers went back to watch again.</span></p></div>
+        <div data-rise=".12"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2"/></svg></span><p><b>Loudness</b><span>Screams and laughs in your own video files.</span></p></div>
+      </div>
+    </div>
+    <div class="graph" data-rise>
+      <div class="ttl"><b>Past stream · 2:41:06</b><span id="gcount">3 moments found</span></div>
+      <svg id="gsvg" viewBox="0 0 700 300" aria-label="Moment score across a past stream with three peaks"></svg>
+      <div class="lg"><span><i style="background:#3B82F6"></i>Chat replay</span><span><i style="background:#71717A"></i>Most replayed</span><span><i style="background:#8B5CF6"></i>Moment score</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TABS ================= -->
+<style>
+  #tabs .demo { margin-top: 4rem; border: 1px solid var(--line); border-radius: 1.5rem; background: rgba(17,17,20,.9); overflow: hidden; }
+  #tabs .strip { display: flex; gap: 0.375rem; padding: 0.625rem; background: #111114; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  #tabs .strip button { flex: none; display: flex; align-items: center; gap: 0.625rem; height: 2.75rem; padding: 0 1.125rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--ink-2); cursor: pointer; font-size: 0.9375rem; white-space: nowrap; transition: background .3s, color .3s; }
+  #tabs .strip button[aria-selected=true] { background: #232328; color: var(--ink); }
+  #tabs .strip i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); }
+  #tabs .strip em { font-style: normal; font-family: var(--mono); font-size: 0.75rem; color: var(--ink-3); }
+  #tabs .body { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); min-height: 21.25rem; }
+  #tabs .acct { padding: 1.75rem; border-right: 1px solid var(--line); display: grid; align-content: start; gap: 1.125rem; }
+  #tabs .av { width: 3.5rem; height: 3.5rem; border-radius: 1rem; display: grid; place-items: center; font-weight: 600; font-size: 1.375rem; color: #fff; }
+  #tabs .acct b { display: block; font-size: 1.125rem; } #tabs .acct span { color: var(--ink-2); font-size: 0.875rem; }
+  #tabs .streams { padding: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr)); gap: 0.75rem; align-content: start; }
+  #tabs .s { border: 1px solid var(--line); border-radius: 1rem; padding: 1rem; background: var(--card); }
+  #tabs .s b { font-size: 0.9375rem; } #tabs .s span { display: block; color: var(--ink-3); font-size: 0.8125rem; margin-top: 2px; }
+  #tabs .s svg { width: 100%; height: 2.75rem; margin-top: 0.75rem; display: block; }
+  @media (max-width: 760px) { #tabs .body { grid-template-columns: 1fr; } #tabs .acct { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+<section id="tabs" class="sec" aria-label="Tabs per account">
+  <div class="wrap">
+    <h2 class="h2" data-split style="max-width: 15ch">One tab for every YouTube account.</h2>
+    <p class="lead" data-rise style="margin-top: 1.5rem">Tabs work like a browser. Each one signs in to its own channel, watches its own five streams and uploads on its own, all at the same time. Click through them.</p>
+    <div class="demo" data-rise>
+      <div class="strip" role="tablist" id="tstrip"></div>
+      <div class="body"><div class="acct" id="tacct"></div><div class="streams" id="tstreams"></div></div>
+    </div>
+    <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--ink-3)">Example accounts and streams.</p>
+  </div>
+</section>
+
+<!-- ================= YOURS ================= -->
+<style>
+  #yours .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 4.5rem; border-top: 1px solid var(--line); }
+  #yours .c { padding: 2.25rem 2rem 0 0; } #yours .c + .c { padding-left: 2rem; border-left: 1px solid var(--line); }
+  #yours h3 { font-size: 1.625rem; letter-spacing: -.02em; display: flex; align-items: center; gap: 0.75rem; }
+  #yours p { color: var(--ink-2); margin-top: 0.75rem; }
+  #yours h3 svg { width: 1.375rem; height: 1.375rem; color: var(--v-ink); flex: none; }
+  @media (max-width: 860px) { #yours .cols { grid-template-columns: 1fr; } #yours .c + .c { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 2rem; } }
+</style>
+<section id="yours" class="sec" aria-label="Your machine, your accounts">
+  <div class="wrap">
+    <h2 class="h2" data-split style="max-width: 13ch">Your PC. Your channels. Your call.</h2>
+    <div class="cols">
+      <div class="c" data-rise><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Runs on your machine</h3><p>Recording, cutting, captioning and rendering all happen on your computer. Footage only leaves it when a Short goes to YouTube.</p></div>
+      <div class="c" data-rise=".08"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Signs in with Google</h3><p>Each tab connects to a channel through Google’s own sign-in. AntiClip never sees your password.</p></div>
+      <div class="c" data-rise=".16"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Review first, if you like</h3><p>Upload every clip the moment it’s ready, approve each one yourself, or just save them to a folder.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<style>
+  #faq .row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4rem; }
+  #faq details { border-bottom: 1px solid var(--line); }
+  #faq summary { list-style: none; cursor: pointer; padding: 1.625rem 0; display: flex; justify-content: space-between; gap: 1.5rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -.01em; }
+  #faq summary::-webkit-details-marker { display: none; }
+  #faq summary::after { content: ""; flex: none; width: 0.875rem; height: 0.875rem; margin-top: 0.5rem; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); transition: transform .4s var(--ease); }
+  #faq details[open] summary::after { transform: rotate(-135deg); margin-top: 0.875rem; }
+  #faq .a { color: var(--ink-2); padding: 0 3rem 1.75rem 0; max-width: 42.5rem; }
+  #faq .more { margin-top: 2rem; }
+  @media (max-width: 860px) { #faq .row { grid-template-columns: 1fr; gap: 1.5rem; } }
+</style>
+<section id="faq" class="sec" aria-label="Questions">
+  <div class="wrap row">
+    <div><h2 class="h2" data-split>Questions, answered.</h2><a class="btn more" href="guide.html" data-rise>Read the full guide<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+    <div id="faqlist"></div>
+  </div>
+</section>
+
+<!-- ================= MOBILE: coming soon ================= -->
+<style>
+  #mobile .box { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1.75rem; padding: clamp(2rem, 5vw, 4rem);
+    background: radial-gradient(60% 90% at 100% 0%, rgba(139,92,246,.22), transparent 70%), radial-gradient(50% 80% at 0% 100%, rgba(59,130,246,.14), transparent 70%), rgba(17,17,20,.8);
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: center; }
+  #mobile .h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); margin-top: 1.25rem; max-width: 13ch; }
+  #mobile .lead { margin-top: 1.25rem; }
+  #mobile .tag i { background: var(--v); box-shadow: 0 0 0 4px rgba(139,92,246,.2); }
+  #mobile .plats { display: grid; gap: 0.875rem; }
+  .plat { display: grid; grid-template-columns: 3.5rem 1fr auto; align-items: center; gap: 1.125rem; padding: 1.125rem 1.25rem; border: 1px solid var(--line-2); border-radius: 1.125rem; background: rgba(24,24,27,.72); backdrop-filter: blur(0.75rem); }
+  .plat .ico { width: 3.5rem; height: 3.5rem; border-radius: 1rem; display: grid; place-items: center; background: #0f0f12; border: 1px solid var(--line); }
+  .plat .ico img { width: 2rem; height: 2rem; object-fit: contain; }
+  .plat b { display: block; font-size: 1.1875rem; font-weight: 600; } .plat span { color: var(--ink-2); font-size: 0.9375rem; }
+  .plat .soon { font-family: var(--mono); font-size: 0.75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--v-ink); padding: 0.375rem 0.625rem; border-radius: 99px; border: 1px solid rgba(139,92,246,.45); background: rgba(139,92,246,.1); white-space: nowrap; font-style: normal; }
+  @media (max-width: 860px) { #mobile .box { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .plat { grid-template-columns: 3.5rem 1fr; } .plat .soon { grid-column: 2; justify-self: start; } }
+</style>
+<section id="mobile" class="sec" aria-label="Coming soon to iOS and Android">
+  <div class="wrap">
+    <div class="box" data-rise>
+      <div>
+        <span class="tag"><i></i>Coming soon</span>
+        <h2 class="h2" data-split>Coming soon to iOS and Android.</h2>
+        <p class="lead">AntiClip is on its way to iPhone, iPad and Android. Until then, it runs on Windows 10 and 11, free.</p>
+      </div>
+      <div class="plats">
+        <div class="plat"><span class="ico"><img src="img/platform-ios.svg" alt=""></span><span><b>iOS</b><span>iPhone and iPad</span></span><em class="soon">Coming soon</em></div>
+        <div class="plat"><span class="ico"><img src="img/platform-android.svg" alt=""></span><span><b>Android</b><span>Phones and tablets</span></span><em class="soon">Coming soon</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<style>
+  #cta { padding: 7.5rem 0 10rem; text-align: center; overflow: hidden; }
+  #cta canvas { width: min(27.5rem, 80vw); height: min(27.5rem, 80vw); display: block; margin: 0 auto -24px; }
+  #cta h2 { font-size: clamp(3rem, 7.6vw, 7rem); letter-spacing: -.05em; }
+  #cta .lead { margin: 1.5rem auto 0; }
+  #cta .ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+  #cta .fine { margin-top: 1.375rem; color: var(--ink-3); font-size: 0.875rem; }
+</style>
+<section id="cta" aria-label="Download">
+  <canvas id="logo3d" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 data-split>Start clipping tonight.</h2>
+    <p class="lead" data-rise>Install it, paste a stream, go to bed. The Shorts are waiting in the morning.</p>
+    <div class="ctas" data-rise=".1">
+      <a class="btn primary" href="AntiClip-Setup-1.1.0.exe" data-cursor="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span class="lbl"><span>Download for Windows</span><span>Download for Windows</span></span></a>
+      <a class="btn" href="guide.html"><span class="lbl"><span>How to use AntiClip</span><span>How to use AntiClip</span></span></a>
+    </div>
+    <p class="fine" data-rise=".15">AntiClip-Setup-1.1.0.exe · 125 MB · Windows 10 and 11, 64-bit</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div class="brandcol"><img src="img/wordmark-dark.svg" alt="AntiClip"><p>Livestreams to Shorts, automatically. A Windows app that clips the moments chat reacts to.</p></div>
+      <div><h4>Product</h4><ul><li><a href="#film">Film</a></li><li><a href="#how">How it works</a></li><li><a href="#videos">Videos &amp; past streams</a></li><li><a href="AntiClip-Setup-1.1.0.exe">Download</a></li><li><a href="#mobile">iOS &amp; Android (soon)</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="guide.html">How to use</a></li><li><a href="guide.html#connect-youtube">Connect YouTube</a></li><li><a href="guide.html#bot-check">Fix the bot check</a></li><li><a href="guide.html#troubleshooting">Troubleshooting</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 AntiClip</span><span>YouTube is a trademark of Google LLC. AntiClip is not affiliated with Google.</span></div>
+  </div>
+</footer>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/lenis.min.js"></script>
+<script src="js/site.js"></script>
+<script type="module" src="js/hero3d.js"></script>
+<script type="module" src="js/logo3d.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
