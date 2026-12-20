@@ -73,12 +73,12 @@ Then open <http://localhost:8000>.
 
 Any static host works: GitHub Pages, Netlify, Vercel, Cloudflare Pages or your own server. Upload the whole folder as it is.
 
-**The installer is not in this repository.** `AntiClip-Setup-1.1.0.exe` is about 125 MB, which is over GitHub's 100 MB file limit, so `.gitignore` leaves it out. Every Download button on the site links to `AntiClip-Setup-1.1.0.exe` next to `index.html`. When you deploy, either:
+**The installer is not in this repository.** `AntiClip-Setup-1.1.0.exe` is about 125 MB, over GitHub's 100 MB file limit, so `.gitignore` leaves it out. It is stored in Vercel Blob instead, and `vercel.json` redirects `/AntiClip-Setup-1.1.0.exe` to it, so every Download button on the site works.
 
-- upload the installer to the same folder on your host (Netlify, Vercel, Cloudflare Pages or your own server), or
-- host it somewhere else and change the `href="AntiClip-Setup-1.1.0.exe"` links in `index.html` and `guide.html` to its address.
-
-When a new version comes out, update the file name in those links and the version shown on both pages.
+When a new version comes out:
+1. Upload the new installer to the Blob store and copy its URL.
+2. In `vercel.json`, change `source` to the new file name and `destination` to the new URL.
+3. In `index.html` and `guide.html`, change the Download links and the version shown to match.
 
 ## Platform icons
 

@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/AntiClip-Setup-1.1.0.exe",
+      "destination": "https://jb56axesctqkdnq2.public.blob.vercel-storage.com/AntiClip-Setup-1.1.0.exe",
+      "permanent": false
+    }
+  ]
+}
