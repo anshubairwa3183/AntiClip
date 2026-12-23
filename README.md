@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="[https://YOUR-SITE-URL](https://anticlip-alpha.vercel.app/)"><b>Download AntiClip</b></a> ·
-  <a href="https://YOUR-SITE-URL/guide.html">How to use it</a>
+  <a href="https://anticlip-alpha.vercel.app"><b>Download AntiClip</b></a> ·
+  <a href="https://anticlip-alpha.vercel.app/guide.html">How to use it</a>
 </p>
 
 ---
